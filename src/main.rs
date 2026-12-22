@@ -36,4 +36,5 @@ fn main() {
     funcionts::functions_02();
     funcionts::functions_ownerhips();
     funcionts::functions_references_mutables_inmutables();
+    funcionts::result_error_function();
 }

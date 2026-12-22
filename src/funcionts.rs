@@ -1,5 +1,7 @@
 /* Funciones */
 
+use std::num::ParseIntError;
+
 pub fn functions_01() {
     println!("{}", "*".repeat(100));
 
@@ -134,3 +136,51 @@ pub fn functions_references_mutables_inmutables() {
     println!("Valor de n despues de incrementar (referencia mutable): {n}");
 
 }
+
+/**
+ * Funcion con Result<T,E> donde Ok(t: T) devuelve un valor o Err(e: E)
+ */
+pub fn result_error_function() {
+    println!("{}", "*".repeat(100));
+    println!("Valores y errores con Result<T,E>");
+
+    fn dividir( a: f64, b: f64) -> Result<f64, String> {
+        if b == 0.0  {
+            return Err(String::from("Division entre 0!")) ;
+        }else {
+            return  Ok( a/b );
+        }
+    }
+
+    // Se puede hacer un amtch para obetener tanto el error como el valor
+    match dividir( 5.0, 1.2 ) {
+        Ok(i) => println!("Valor de division => {i}"),
+        Err( err ) => println!("Ha ocurrido un error => {err}")
+    }
+
+    // Pero tambien existe el atajo con el metodo de un unwrap
+    let result = dividir( 9.0 , 0.0 ).unwrap_or(10.0); // Devuelve el valor del Ok, si es un Err devuelve el valor por defecto
+    // let result2 = dividir(10.0,0.0).unwrap(); // Produce un panic si se devuelve un Err, no usarlo en producción
+    // println!("Dividir 9/0: {result2}");
+    println!("Dividir 9/0: {result}");
+
+    // 2. Con el operador de ? se puede devolver un valor ya sea de tipo Err o de None para Result y Option
+    fn sumar_text( a: &str, b: &str ) -> Result<i32, ParseIntError> {
+        let x: i32 = a.parse()?; // Si falla devuelve el Err(ParseIntError)
+        let y: i32 = b.parse()?; // Si falla devuelve tambien el Err(ParseIntError) gracias al operador de ?
+        Ok( x + y)
+    }
+
+    // Pero el operador de ? tambien funciona sobre el Result<T>
+    fn inicial_segundo( nombres: &[&str] ) -> Option<char> {
+        let segundo = nombres.get(1)?; // Deuvelve el primer elemento del slice y si no existe gracias al operador de ? devuelve un None automaticamente
+        segundo.chars().next()
+    }
+
+    println!("{:?}", sumar_text("4", "5") ); // Ok(9)
+	println!("{:?}", inicial_segundo(&["Ana", "Beto"])); // Some('B')
+
+
+}
+
+
