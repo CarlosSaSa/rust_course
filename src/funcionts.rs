@@ -1,6 +1,6 @@
 /* Funciones */
 
-use std::num::ParseIntError;
+use std::{fmt::Display, num::ParseIntError};
 
 pub fn functions_01() {
     println!("{}", "*".repeat(100));
@@ -169,7 +169,7 @@ pub fn result_error_function() {
         let x: i32 = a.parse()?; // Si falla devuelve el Err(ParseIntError)
         let y: i32 = b.parse()?; // Si falla devuelve tambien el Err(ParseIntError) gracias al operador de ?
         Ok( x + y)
-    }
+    } 
 
     // Pero el operador de ? tambien funciona sobre el Result<T>
     fn inicial_segundo( nombres: &[&str] ) -> Option<char> {
@@ -184,3 +184,132 @@ pub fn result_error_function() {
 }
 
 
+pub fn traits_bounds_generics() {
+
+    println!("{}", "*".repeat(100));
+    println!("Traits bounds with generics");
+
+    // Función que declara un trait sobre un generico
+    fn mayor<T: PartialOrd>( a: T, b: T ) -> T {
+        if a > b { a } else { b}
+    }
+
+    // Función que agrupa varios bounds 
+    fn mostrar_doble<T: Display + Clone>( x: T ) {
+        // Se puede hacer uso del clone porque el tipo x implementa el trait de Clone
+        let copia = x.clone();
+        println!("{x} y {copia}");
+    }
+
+    // Con la palabra where se puede se pueden hacer firmas mas complejas
+    fn resumen<K,V>( clave: K, valor: V ) -> String
+        where K: Display,
+              V: Display + PartialOrd + Default
+    {
+        // Como V implementa el trait de Default entonces es posible usar el metodo de default()
+        let estado = if valor > V::default() { "positivo" } else { "cero o menor" };
+        format!("{clave} = {valor} ({estado})")
+    }
+
+    println!("{}", mayor(3, 9)); // i32 implementa PartialOrd
+    println!("{}", mayor("pera", "manzana")); // String implementa PartialOrd
+    mostrar_doble("hola"); // String implementa isplay + Clone
+    println!("{}", resumen("saldo", 150)); // String implementa Display e i32 Display + PartialOrd + Default
+}
+
+pub fn impl_traits_params_and_return() {
+    println!("{}", "*".repeat(100));
+    println!("Traits on params and return");
+
+    // Un parametro que debe implementar un trait, sugar syntax para <T: Displat>
+    fn anunciar( x: impl Display ) {
+        println!("Anuncio => {x}");
+    }
+
+    // Función que devuelve un closure, el closure es una función que acepta un i32 y devuelve un i32
+    fn multiplicador( factor: i32 ) -> impl Fn(i32) -> i32 {
+        move |x| x * factor
+    }
+
+    anunciar(10); // un i32 implmentat display asi como el string
+    anunciar("Hello world");
+
+    // Obetner el closure y usarlo
+    let multplicador_uno = multiplicador(3);
+    let resultado_multiplicador = multplicador_uno( 7 ); // 21
+    println!("{resultado_multiplicador}");
+
+}
+
+/**
+ * Metodos que apuntan a un struct:
+ * 1. &self -> Llama al metodo y solo es de lectura
+ * 2. &mut self -> Modifica la estructura
+ * 3. self -> Consume la struct
+ * 4. sin self -> Se llama con ::<nombre_metodo>
+ */
+pub fn struct_with_methods() {
+
+    println!("{}", "*".repeat(100));
+    println!("Structs with methods through impl");
+
+    struct Cuenta  {
+        titular: String,
+        saldo: f64
+    }
+
+    // Metodos de la estructura
+    impl Cuenta {
+
+        // Sin argumento de tipo self solo se puede referenciar con ::
+        fn new( titular: &str ) -> Self {
+            Self { titular: titular.to_string(), saldo: 0.0 }
+        }
+
+        // Metodo de solo lectura
+        fn saldo( &self ) -> f64 {
+            self.saldo
+        }
+
+        // Mtodo que muta un valor, es necesario que la variable sea mut
+        fn depositar( &mut self, cantidad: f64 ) {
+            self.saldo += cantidad;
+        }
+
+        // Mrtodo que muta y que devuelve un error o ok
+        fn retirar( &mut self, cantidad: f64 ) -> Result<(), String> {
+            if cantidad > self.saldo {
+                return  Err( format!("Saldo insuficiente: {}", self.saldo) );
+            }
+            self.saldo -= cantidad;
+            Ok(())
+        }
+
+        // Metodo que consume la instancia, apunta directamente a self
+        fn cerrar( self ) -> f64 {
+            println!("Cerrando cuenta de: {}", self.titular );
+            self.saldo
+        }
+    }
+
+    let mut c = Cuenta::new("Ana"); 
+    c.depositar(100.0);
+
+    // Si ocurrio un error entocnes mostramos dicho error
+    if let Err(e) = c.retirar(500.0)  {
+        println!("Ha ocurrido un error: {e}" );
+    }
+
+    // Consultamos el saldo
+    let saldo = c.saldo();
+    println!("Saldo: {}", saldo );
+
+    // Cerramos la cuenta
+    let saldo_final = c.cerrar();
+    println!("Saldo final: {}", saldo_final);
+
+    // Lo siguiente no compila ya que ya se consumo la instancia con el c.cerrar()
+    // println!("Saldo: {}", c.saldo() );
+
+
+}

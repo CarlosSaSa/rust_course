@@ -37,4 +37,8 @@ fn main() {
     funcionts::functions_ownerhips();
     funcionts::functions_references_mutables_inmutables();
     funcionts::result_error_function();
+    funcionts::traits_bounds_generics();
+    funcionts::impl_traits_params_and_return();
+    funcionts::struct_with_methods();
+
 }
