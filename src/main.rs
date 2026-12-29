@@ -6,8 +6,14 @@ mod casting;
 mod flow_statements;
 mod flow_control_02;
 mod funcionts;
+mod functions_tokio;
+mod resources;
+use rust_course::saludos::bienvenida;
 
-fn main() {
+use crate::functions_tokio::{descargar, procesar}; // Uso del crate 
+
+#[tokio::main]
+async fn main() -> Result<(), String > {
     
     // 1. Variables
     variables::variables();
@@ -40,5 +46,26 @@ fn main() {
     funcionts::traits_bounds_generics();
     funcionts::impl_traits_params_and_return();
     funcionts::struct_with_methods();
+    resources::resources_files::get_date();
+    println!("Greeting from crate {}", bienvenida("Rust!"));
 
+    println!("{}", "*".repeat(100));
+    println!("Async/Await and Futures");
+
+    let uno = functions_tokio::descargar(1).await;
+    println!("{uno}");
+
+    // Se pueden ejecutar varias task de forma concurrente y esperar a que terminen
+    // con join!
+    let ( a, b,c ) = tokio::join!( descargar(1), descargar(2), descargar(3) );
+    println!("{a} {b} {c}");
+
+    // Con el operador de ? si ocurre un error se retorna automaticamente el Err, por ende el main debe retornar un Result
+    let largo = procesar(5).await?;
+    println!("largo: {largo}");
+    
+    // Tmabien se pueden usar los closures async 
+    let tarea = async move|x: u32| descargar( x * 10).await;
+    println!("{}", tarea( 7 ).await ); 
+    Ok(())
 }

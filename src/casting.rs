@@ -1,6 +1,6 @@
 // Surprimir los errores de casting los cuales causan overflow
 #![allow(overflowing_literals)]
-
+use crate::enums::Color;
 
 /**
  * Coercion: Conversion de tipos explicita entre tipos primitivos

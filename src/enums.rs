@@ -43,7 +43,7 @@ enum Number {
     Two
 }
 // Un enum con discriminador explicito
-enum Color {
+pub enum Color {
     Red = 0xff00000,
     Green = 0x00ff00,
     Blue = 0x0000ff,
