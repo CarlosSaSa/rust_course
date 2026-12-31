@@ -9,6 +9,7 @@ mod funcionts;
 mod functions_tokio;
 mod resources;
 use rust_course::saludos::bienvenida;
+mod data_structures;
 
 use crate::functions_tokio::{descargar, procesar}; // Uso del crate 
 
@@ -67,5 +68,12 @@ async fn main() -> Result<(), String > {
     // Tmabien se pueden usar los closures async 
     let tarea = async move|x: u32| descargar( x * 10).await;
     println!("{}", tarea( 7 ).await ); 
+    
+    // Importación desde directorios
+    data_structures::tuples::tuples_exercises();
+    data_structures::arrays::arrays_examples();
+    data_structures::slices::slices_example();
+    data_structures::structs::structs_examples();
+    
     Ok(())
 }
